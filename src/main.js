@@ -88,6 +88,11 @@ scene.add(sky);
 const overlay = document.createElement("div");
 overlay.className = "hud";
 overlay.innerHTML = `
+  <button class="hud-toggle" id="hudToggle" type="button" aria-expanded="false" aria-label="Open controls">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
   <section class="panel">
     <h1>Procedural Tsunami Simulator</h1>
     <p>Explore a procedurally generated coastal city with a denser center, suburban housing, farmland, waterfront infrastructure, live traffic, and a tsunami event that arrives after the warning window.</p>
@@ -129,6 +134,7 @@ overlay.innerHTML = `
 `;
 document.body.appendChild(overlay);
 
+const hudToggle = overlay.querySelector("#hudToggle");
 const magnitudeInput = overlay.querySelector("#magnitude");
 const speedInput = overlay.querySelector("#speed");
 const durationInput = overlay.querySelector("#duration");
@@ -140,6 +146,35 @@ const arrivalDelayOut = overlay.querySelector("#arrivalDelayOut");
 const triggerBtn = overlay.querySelector("#triggerBtn");
 const resetBtn = overlay.querySelector("#resetBtn");
 const statusText = overlay.querySelector("#statusText");
+const mobileHudQuery = window.matchMedia("(max-width: 1100px), (pointer: coarse)");
+let mobileHudOpen = !mobileHudQuery.matches;
+
+function syncHudState() {
+  const collapsed = mobileHudQuery.matches && !mobileHudOpen;
+  overlay.classList.toggle("panel-collapsed", collapsed);
+  hudToggle.setAttribute("aria-expanded", String(!collapsed));
+  hudToggle.setAttribute("aria-label", collapsed ? "Open controls" : "Close controls");
+}
+
+hudToggle.addEventListener("click", () => {
+  if (!mobileHudQuery.matches) {
+    return;
+  }
+
+  mobileHudOpen = !mobileHudOpen;
+  syncHudState();
+});
+
+function handleHudViewportChange(event) {
+  mobileHudOpen = !event.matches;
+  syncHudState();
+}
+
+if (typeof mobileHudQuery.addEventListener === "function") {
+  mobileHudQuery.addEventListener("change", handleHudViewportChange);
+} else {
+  mobileHudQuery.addListener(handleHudViewportChange);
+}
 
 function syncUi() {
   magnitudeOut.value = `${magnitudeInput.value} m`;
@@ -152,6 +187,7 @@ magnitudeInput.addEventListener("input", syncUi);
 speedInput.addEventListener("input", syncUi);
 durationInput.addEventListener("input", syncUi);
 arrivalDelayInput.addEventListener("input", syncUi);
+syncHudState();
 syncUi();
 
 const waterMaterial = new THREE.MeshPhysicalMaterial({

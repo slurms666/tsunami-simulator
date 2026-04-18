@@ -1,6 +1,9 @@
 import "./style.css";
+import { inject } from "@vercel/analytics";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+
+inject();
 
 const WORLD_SIZE = 900;
 const HALF_WORLD = WORLD_SIZE / 2;
